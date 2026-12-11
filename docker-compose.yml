@@ -1,0 +1,50 @@
+# Full stack with a real Postgres. Generate dev certificates first: `npm run certs`
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: pix
+      POSTGRES_PASSWORD: pix
+      POSTGRES_DB: pix
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pix"]
+      interval: 2s
+      retries: 20
+
+  mock-psp:
+    build: .
+    command: ["node", "dist/mock-provider/main.js"]
+    environment:
+      PORT: 8443
+      CERTS_DIR: /certs
+      PIX_CLIENT_ID: demo-client
+      PIX_CLIENT_SECRET: demo-secret
+      WEBHOOK_URL: http://gateway:3000/v1/webhooks/pix
+      WEBHOOK_SECRET: dev-webhook-secret-change-me
+    volumes:
+      - ./certs:/certs:ro
+
+  gateway:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mock-psp:
+        condition: service_started
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      API_KEYS: dev-key-change-me
+      DATABASE_URL: postgresql://pix:pix@postgres:5432/pix
+      PIX_BASE_URL: https://mock-psp:8443
+      PIX_CLIENT_ID: demo-client
+      PIX_CLIENT_SECRET: demo-secret
+      PIX_RECEIVER_KEY: 7d9f0335-8dcc-4054-9bf9-0dbd61d36906
+      PIX_CLIENT_CERT_PATH: /certs/client.crt
+      PIX_CLIENT_KEY_PATH: /certs/client.key
+      PIX_CA_CERT_PATH: /certs/ca.crt
+      WEBHOOK_SECRET: dev-webhook-secret-change-me
+      RECONCILIATION_INTERVAL_MS: 30000
+    volumes:
+      - ./certs:/certs:ro
