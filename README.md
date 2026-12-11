@@ -1,5 +1,11 @@
 # PIX Gateway (NestJS)
 
+[![CI](https://github.com/Murilo517/pix-gateway-nestjs/actions/workflows/ci.yml/badge.svg)](https://github.com/Murilo517/pix-gateway-nestjs/actions/workflows/ci.yml)
+![Node.js 24](https://img.shields.io/badge/node-24-339933?logo=node.js&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
+![NestJS](https://img.shields.io/badge/NestJS-12-E0234E?logo=nestjs&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A production-style service that creates **PIX** charges (Brazil's instant payment system) on a bank's
 API and tracks them until they are paid. It is a small codebase built around the problems that
 make payment integrations hard in real life:
@@ -16,9 +22,13 @@ It runs end to end on a laptop: a bundled **mock PSP** speaks the BACEN "API Pix
 and an embedded Postgres (PGlite) removes the need for Docker.
 
 ```bash
+git clone https://github.com/Murilo517/pix-gateway-nestjs.git
+cd pix-gateway-nestjs
 npm install
 npm run demo        # Postgres + mock bank + gateway, then a full payment, in one command
 ```
+
+Requirements: Node.js 22+ and OpenSSL (used once to generate throwaway mTLS certificates).
 
 ## How it works
 
@@ -158,3 +168,10 @@ TypeScript · Node.js 24 · NestJS · Prisma 7 · PostgreSQL · undici · zod ·
 This is a portfolio project. It implements the subset of the BACEN API Pix needed for immediate charges
 (`cob`). Refunds (`devolução`), due-date charges (`cobv`) and multi-bank routing are natural next steps
 and would plug into the same ports. No code or data from any employer or client is included.
+
+## Author
+
+**Murilo Sena Rocha**, software engineer working on payment and banking integrations
+(PIX, TEF, bank APIs, ERP) with Node.js, TypeScript and NestJS.
+
+[LinkedIn](https://www.linkedin.com/in/murilosena517) · [GitHub](https://github.com/Murilo517) · [Portfolio](https://portfolio-murilo517.vercel.app)
